@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0f5132">
-<title>APP COCHO CAMPO V1.2.3 SUPABASE</title>
-<link rel="manifest" href="./manifest.json?v=1.2.3">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<title>APP COCHO CAMPO V1.3.0 SUPABASE</title>
+<link rel="manifest" href="./manifest.json?v=1.3.0">
+<script src="./vendor/supabase-2.89.0.js"></script>
 <style>
 :root{--g:#0f5132;--g2:#198754;--bg:#eef6ef;--card:#fff;--line:#cfe3d2;--ink:#10291c;--r:#dc3545;--b:#0d6efd;--am:#ffc107;--muted:#607060}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Arial,Helvetica,sans-serif;color:var(--ink)}
@@ -37,11 +37,14 @@ pre{background:#07120d;color:#d9ffe4;border-radius:12px;padding:12px;overflow:au
 
 
 </style>
+<script>
+if('serviceWorker' in navigator) navigator.serviceWorker.register('./service-worker.js').catch(console.error);
+</script>
 </head>
 <body>
 <header>
-  <h1>APP COCHO CAMPO V1.2.3 SUPABASE</h1>
-  <div class="sub">Coletador offline • V1.2.3 • Sync provisório UUID fix</div>
+  <h1>APP COCHO CAMPO V1.3.0 SUPABASE</h1>
+  <div class="sub">Coletador offline • V1.3.0 • Sincronização por fazenda</div>
   <div class="badges"><span id="netBadge" class="badge">Online?</span><span id="cfgBadge" class="badge warn">Config pendente</span><span id="sessBadge" class="badge blue">Sem login</span><span id="pendBadge" class="badge warn">0 pendentes</span></div>
 </header>
 <main>
@@ -77,11 +80,11 @@ pre{background:#07120d;color:#d9ffe4;border-radius:12px;padding:12px;overflow:au
 <div id="view-config" class="view hidden">
   <div class="card">
     <h2>Config Supabase</h2>
-    <div class="warnbox">Use apenas Project URL e Publishable Key / anon public. Nunca cole secret key ou service_role.</div>
-    <label>SUPABASE_URL</label><input id="supabaseUrl" value="https://wxnsyozjiosbdwxpodbf.supabase.co">
-    <label>SUPABASE_PUBLISHABLE_KEY</label><textarea id="supabaseKey" placeholder="sb_publishable_..."></textarea>
-    <button onclick="saveConfig()">Salvar Config</button><button class="blue" onclick="testSupabase(this)">Testar conexão</button><button class="gray" onclick="clearConfig()">Limpar</button>
-    <pre id="configOut">Cole a publishable key e teste.</pre>
+    <div class="warnbox">Conexão configurada automaticamente. Use seu login para acessar os dados.</div>
+    <label>SUPABASE_URL</label><input readonly id="supabaseUrl" value="https://wxnsyozjiosbdwxpodbf.supabase.co">
+    <label>SUPABASE_PUBLISHABLE_KEY</label><textarea readonly id="supabaseKey" placeholder="sb_publishable_..."></textarea>
+    <button class="blue" onclick="testSupabase(this)">Testar conexão</button>
+    <pre id="configOut">Conexão configurada. Use o botão para testar.</pre>
   </div>
 </div>
 
@@ -91,7 +94,7 @@ pre{background:#07120d;color:#d9ffe4;border-radius:12px;padding:12px;overflow:au
     <div class="grid">
       <div class="col-12"><label>Chave da fazenda</label><input id="login_chave" placeholder="COCHO-...-2026"></div>
       <div class="col-6"><label>Login do funcionário</label><input id="login_usuario" placeholder="marcelo"></div>
-      <div class="col-6"><label>PIN</label><input id="login_pin" placeholder="5544" inputmode="numeric"></div>
+      <div class="col-6"><label>PIN</label><input id="login_pin" type="password" autocomplete="current-password" inputmode="numeric"></div>
     </div>
     <button class="blue" onclick="validarLogin(this)">Entrar / Validar</button>
     <button class="gray" onclick="limparSessao()">Sair</button>
@@ -162,13 +165,13 @@ pre{background:#07120d;color:#d9ffe4;border-radius:12px;padding:12px;overflow:au
   </div>
 </div>
 
-<div class="footer">APP COCHO CAMPO V1.2.3 SUPABASE — Offline-first • GitHub Pages • Supabase</div>
+<div class="footer">APP COCHO CAMPO V1.3.0 SUPABASE — Offline-first • GitHub Pages • Supabase</div>
 </main>
 
 <script>
 (function(){
 'use strict';
-var APP_VERSION='APP COCHO CAMPO V1.2.3 SUPABASE — OFFLINE';
+var APP_VERSION='APP COCHO CAMPO V1.3.0 SUPABASE — OFFLINE';
 var DEFAULT_URL='https://wxnsyozjiosbdwxpodbf.supabase.co';
 var LS_CFG='APP_COCHO_CAMPO_CFG_V1';
 var LS_SESSION='APP_COCHO_CAMPO_SESSION_V1';
@@ -189,7 +192,7 @@ function genOp(){var d=new Date();return 'OP-'+d.getFullYear()+p2(d.getMonth()+1
 function btnLock(btn,t){if(btn){btn.disabled=true;btn.dataset.old=btn.textContent;btn.textContent=t||'Aguarde...';}}
 function btnUnlock(btn){if(btn){btn.disabled=false;btn.textContent=btn.dataset.old||btn.textContent;}}
 function withTimeout(p,ms){return Promise.race([p,new Promise(function(_,rej){setTimeout(function(){rej(new Error('TEMPO_EXCEDIDO'));},ms||30000);})]);}
-function cfg(){try{return JSON.parse(localStorage.getItem(LS_CFG)||'{}');}catch(e){return {};}}
+function cfg(){return {url:DEFAULT_URL,key:'sb_publishable_EbRxb5N--ArXFwu1Z3Zi7g_j7der2XG'};}
 function saveCfg(o){localStorage.setItem(LS_CFG,JSON.stringify(o||{}));}
 function getBase(){try{return JSON.parse(localStorage.getItem(LS_BASE)||'{}');}catch(e){return {};}}
 function setBase(b){localStorage.setItem(LS_BASE,JSON.stringify(b||{}));}
@@ -255,10 +258,14 @@ function aplicarRascunho(){
   if($('lan_obs')&&r.obs){$('lan_obs').value=r.obs;}
 }
 function getClient(){
-  var c=cfg(),url=String(c.url||'').trim(),key=String(c.key||'').trim();
+  var c=cfg(),url=c.url,key=c.key;
   if(!url||!key){throw new Error('CONFIG_SUPABASE_OBRIGATORIA');}
   if(!window.supabase){throw new Error('BIBLIOTECA_SUPABASE_NAO_CARREGOU');}
-  if(!sbClient||sbClient._u!==url||sbClient._k!==key){sbClient=window.supabase.createClient(url,key);sbClient._u=url;sbClient._k=key;}
+  if(!sbClient||sbClient._u!==url||sbClient._k!==key){var token=localStorage.getItem(LS_SESSION+'_token');
+    sbClient=window.supabase.createClient(url,key,{
+      global:{headers:token?{'x-cocho-session':token}:{}},
+      auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}
+    });sbClient._u=url;sbClient._k=key;}
   return sbClient;
 }
 function loadConfig(){var c=cfg();$('supabaseUrl').value=c.url||DEFAULT_URL;$('supabaseKey').value=c.key||'';}
@@ -314,25 +321,35 @@ window.testSupabase=function(btn){
     }).catch(function(e){var out={ok:false,erro:String(e.message||e)};setOut('configOut',out);setOut('painelOut',out);setOut('diagOut',out);}).finally(function(){btnUnlock(btn);updateUI();});
   }catch(e){setOut('configOut',{ok:false,erro:String(e.message||e)});btnUnlock(btn);}
 };
-window.validarLogin=function(btn){
-  btnLock(btn,'Validando...');
-  var chave=$('login_chave').value.trim(),login=$('login_usuario').value.trim(),pin=$('login_pin').value.trim();
-  if(!chave||!login||!pin){setOut('loginOut',{ok:false,erro:'CHAVE_LOGIN_PIN_OBRIGATORIOS'});btnUnlock(btn);return;}
-  var sb=getClient();
-  withTimeout(sb.from('propriedades').select('*').eq('chave_fazenda',chave).limit(1).single(),30000).then(function(rp){
-    if(rp.error){throw rp.error;}
-    return sb.from('usuarios_app').select('*').eq('propriedade_id',rp.data.id).eq('login_usuario',login).eq('pin_mascarado',pin).eq('status_usuario','ATIVO').limit(1).single().then(function(ru){
-      if(ru.error){throw ru.error;}
-      session={propriedade:rp.data,usuario:ru.data,login_at:nowBR()};
-      saveSession();updateUI();
-      setOut('loginOut',{ok:true,mensagem:'Login validado.',propriedade:rp.data.nome_fazenda,usuario:ru.data.nome_usuario||ru.data.login_usuario});
-    });
-  }).catch(function(e){setOut('loginOut',{ok:false,erro:String(e.message||e),orientacao:'Confira CHAVE_FAZENDA, login e PIN.'});}).finally(function(){btnUnlock(btn);});
+window.validarLogin=async function(btn){
+  btnLock(btn,'Entrando...');
+  try{
+    var pin=$('login_pin').value.trim(),login=$('login_usuario').value.trim(),chave=$('login_chave').value.trim();
+    if(!pin||!login||!chave)throw new Error('Preencha chave da fazenda, usuário e PIN.');
+    var r=await withTimeout(getClient().rpc('cocho_login',{p_chave:chave,p_login:login,p_pin:pin,p_central:false}),25000);
+    if(r.error)throw r.error;
+    if(!r.data||!r.data.token)throw new Error('Acesso não autorizado. Confira os dados e o perfil. Após 5 erros, aguarde 15 minutos.');
+    var anterior=localStorage.getItem(LS_SESSION+'_token');
+    if(anterior)await withTimeout(getClient().rpc('cocho_sair'),4000).catch(()=>{});
+    localStorage.setItem(LS_SESSION+'_token',r.data.token);
+    delete r.data.token;
+    session=r.data;sbClient=null;
+    localStorage.setItem(LS_SESSION,JSON.stringify(session));
+    setOut('loginOut','Conectado à fazenda '+session.propriedade.nome_fazenda);
+    updateUI();baixarBase();
+  }catch(e){setOut('loginOut',String(e.message||e));}
+  finally{$('login_pin').value='';btnUnlock(btn);}
 };
-window.limparSessao=function(){session={};localStorage.removeItem(LS_SESSION);updateUI();setOut('loginOut',{ok:true,mensagem:'Sessão limpa.'});};
+window.limparSessao=async function(){
+  try{await withTimeout(getClient().rpc('cocho_sair'),4000);}catch(e){}
+  localStorage.removeItem(LS_SESSION+'_token');localStorage.removeItem(LS_SESSION);
+  localStorage.removeItem(LS_BASE);localStorage.removeItem(LS_RASCUNHO);
+  location.reload();
+};
 window.baixarBase=function(btn){
   if(!session.propriedade||!session.propriedade.id){setOut('baseOut',{ok:false,erro:'LOGIN_OBRIGATORIO'});return;}
   btnLock(btn,'Baixando...');
+  if(!localStorage.getItem(LS_SESSION+'_token')||!(Date.parse(session.expira)>Date.now())){setOut('baseOut','Faça login para atualizar a base.');btnUnlock(btn);return;}
   var sb=getClient(),pid=session.propriedade.id;
   var tasks=[
     sb.from('usuarios_app').select('id,nome_usuario,login_usuario,perfil_usuario,status_usuario').eq('propriedade_id',pid),
@@ -342,7 +359,8 @@ window.baixarBase=function(btn){
   ];
   withTimeout(Promise.all(tasks),45000).then(function(res){
     for(var i=0;i<res.length;i++){if(res[i].error){throw res[i].error;}}
-    var b={app:'APP COCHO CAMPO BASE V1',baixado_em_brasilia:nowBR(),propriedade:session.propriedade,usuario:session.usuario,usuarios:res[0].data||[],produtos:res[1].data||[],lotes:res[2].data||[],cochos:res[3].data||[]};
+    if(!res[0].data.some(u=>u.id===session.usuario.id))throw new Error('Entre novamente. Base local preservada.');
+    var b={app:'APP COCHO CAMPO BASE V1',baixado_em_brasilia:nowBR(),propriedade:session.propriedade,usuario:session.usuario,usuarios:res[0].data||[],produtos:res[1].data||[],lotes:res[2].data||[],cochos:(res[3].data||[]).filter(cochoDisponivel)};
     setBase(b);renderBase();updateUI();setOut('baseOut',{ok:true,mensagem:'Base baixada para uso offline. Não será necessário baixar novamente para lançar, salvo quando houver atualização de cocho/produto/usuário.',resumo:{usuarios:b.usuarios.length,produtos:b.produtos.length,lotes:b.lotes.length,cochos:b.cochos.length}});
     setOut('painelOut',{ok:true,mensagem:'Base baixada.',resumo:{produtos:b.produtos.length,cochos:b.cochos.length}});
   }).catch(function(e){setOut('baseOut',{ok:false,erro:String(e.message||e)});}).finally(function(){btnUnlock(btn);});
@@ -362,13 +380,16 @@ function renderBase(){
   setHTML('baseCochos',h+'</table>');
   setOut('baseOut',{base_carregada:!!b.propriedade,propriedade:b.propriedade&&b.propriedade.nome_fazenda,baixado_em:b.baixado_em_brasilia,produtos:(b.produtos||[]).length,lotes:(b.lotes||[]).length,cochos:(b.cochos||[]).length,cochos_provisorios:(b.cochos_provisorios||[]).length});
 }
+function cochoDisponivel(c){
+  return !c.status_cocho||['ATIVO','PROVISORIO_PENDENTE_CONFIRMACAO'].includes(c.status_cocho);
+}
 function preencherSelects(){
   var b=getBase();
   var r=getRascunho();
   var cochoAtual=($('lan_cocho')&&$('lan_cocho').value)||r.cocho_id||'';
   var produtoAtual=($('lan_produto')&&$('lan_produto').value)||r.produto_id||'';
   var h1='<option value="">Selecione o cocho</option>',h2='<option value="">Selecione o produto</option>';
-  (b.cochos||[]).forEach(function(c){h1+='<option value="'+esc(c.id)+'">'+esc((c.nome_cocho||'')+(c.codigo_cocho?' | '+c.codigo_cocho:''))+'</option>';});
+  (b.cochos||[]).filter(cochoDisponivel).forEach(function(c){h1+='<option value="'+esc(c.id)+'">'+esc((c.nome_cocho||'')+(c.codigo_cocho?' | '+c.codigo_cocho:''))+'</option>';});
   (b.produtos||[]).forEach(function(p){h2+='<option value="'+esc(p.id)+'">'+esc((p.nome_produto||'')+' | '+(p.tipo_produto||''))+'</option>';});
   setHTML('lan_cocho',h1);setHTML('lan_produto',h2);
   if($('lan_cocho')&&cochoAtual){$('lan_cocho').value=cochoAtual;}
@@ -446,7 +467,7 @@ function cochosOficiaisComGps(){
   var b=getBase(), arr=(b.cochos||[]);
   return arr.filter(function(c){
     var prov=(c.status_cadastro==='COCHO_PROVISORIO'||c.status_cocho==='PROVISORIO_PENDENTE_CONFIRMACAO'||String(c.id||'').indexOf('PROV-COCHO-')===0);
-    return !prov && c.gps_lat && c.gps_lng;
+    return cochoDisponivel(c) && !prov && c.gps_lat && c.gps_lng;
   });
 }
 function cochosProximosDoPonto(lat,lng){
@@ -639,6 +660,9 @@ function salvarLocalInterno(btn, permitirSemGps){
   garantirSessaoDaBase();
   var b=getBase(),cochoId=$('lan_cocho').value,prodId=$('lan_produto').value,kg=Number($('lan_kg').value||0);
   if(!b.propriedade){setOut('lanOut',{ok:false,erro:'BASE_OFFLINE_OBRIGATORIA'});btnUnlock(btn);return;}
+  if(!session.usuario||!session.propriedade||session.propriedade.id!==b.propriedade.id){
+    setOut('lanOut','Baixe a base da fazenda ativa antes de lançar.');btnUnlock(btn);return;
+  }
   if(!cochoId){setOut('lanOut',{ok:false,erro:'COCHO_OBRIGATORIO'});btnUnlock(btn);return;}
   if(!prodId){setOut('lanOut',{ok:false,erro:'PRODUTO_OBRIGATORIO'});btnUnlock(btn);return;}
   if(!kg||kg<=0){setOut('lanOut',{ok:false,erro:'KG_OBRIGATORIO'});btnUnlock(btn);return;}
@@ -730,9 +754,8 @@ function isCochoProvisorioLocalId(id){return String(id||'').indexOf('PROV-COCHO-
 function nomeCodCocho(c){
   return (c&&((c.nome_cocho||'')+(c.codigo_cocho?' | '+c.codigo_cocho:'')))||'COCHO PROVISÓRIO';
 }
-function garantirCochoProvisorioNoCloud(sb,item){
-  if(!isCochoProvisorioLocalId(item.cocho_id)){return Promise.resolve(item.cocho_id);}
-  if(item.cocho_id_cloud && isUuidVal(item.cocho_id_cloud)){return Promise.resolve(item.cocho_id_cloud);}
+function dadosProvisorio(item){
+  if(!isCochoProvisorioLocalId(item.cocho_id))return null;
   var c=getCochoLocalPorId(item.cocho_id)||item.cocho_provisorio_snapshot||{};
   var payload={
     propriedade_id:item.propriedade_id,
@@ -750,13 +773,8 @@ function garantirCochoProvisorioNoCloud(sb,item){
     observacoes:'Cocho provisório criado pelo App Campo. ID local: '+item.cocho_id,
     raio_aceito_m:Number(c.raio_aceito_m||50)
   };
-  return sb.from('cochos').insert(payload).select('id,nome_cocho,codigo_cocho').single().then(function(r){
-    if(r.error){throw r.error;}
-    item.cocho_id_cloud=r.data.id;
-    item.cocho_id_local_original=item.cocho_id;
-    item.cocho_nome_cloud=nomeCodCocho(r.data);
-    return r.data.id;
-  });
+  payload.origem_campo=item.cocho_id;
+  return payload;
 }
 function montarPayloadLancamento(item,cochoCloudId){
   var obs=item.observacoes||'';
@@ -782,43 +800,61 @@ function montarPayloadLancamento(item,cochoCloudId){
   };
 }
 
-window.sincronizarFila=function(btn){
+var sincronizando=false;
+window.sincronizarFila=async function(btn){
+  if(sincronizando)return;
+  sincronizando=true;
   btnLock(btn,'Sincronizando...');
-  var fila=getFila(),pend=fila.filter(function(x){return x.status_local==='PENDENTE';});
-  if(!pend.length){setOut('filaOut',{ok:true,mensagem:'Não há pendentes.'});btnUnlock(btn);return;}
-  var sb;
-  try{sb=getClient();}catch(e){setOut('filaOut',{ok:false,erro:String(e.message||e)});btnUnlock(btn);return;}
-  var seq=Promise.resolve(),ok=0,erros=[];
-  pend.forEach(function(item){
-    seq=seq.then(function(){
-      return garantirCochoProvisorioNoCloud(sb,item).then(function(cochoCloudId){
-        var payload=montarPayloadLancamento(item,cochoCloudId);
-        return sb.from('lancamentos_cocho').insert(payload).select('id').single();
-      }).then(function(r){
-        if(r.error){throw r.error;}
-        item.status_local='SINCRONIZADO';item.status_sync='SINCRONIZADO';item.supabase_id=r.data.id;item.sincronizado_em=nowBR();if(item.cocho_id_cloud){item.cocho_sync_info='PROVISORIO_CRIADO_NO_CLOUD';}ok++;
-      }).catch(function(e){
-        var m=String(e.message||e);
-        if(m.indexOf('duplicate')>=0||m.indexOf('unique')>=0){item.status_local='DUPLICADO_OK';item.status_sync='SINCRONIZADO';ok++;}
-        else{item.erro_sync=m;erros.push({operacao:item.id_operacao_cliente,erro:m});}
-      });
-    });
-  });
-  seq.then(function(){setFila(fila);updateUI();renderFila();setOut('filaOut',{ok:erros.length===0,sincronizados:ok,erros:erros});}).finally(function(){btnUnlock(btn);});
+  var ok=0,erros=[];
+  try{
+    var pend=getFila().filter(x=>x.status_local==='PENDENTE').reverse();
+    if(!pend.length){setOut('filaOut','Não há pendentes.');return;}
+    var sb=getClient();
+    for(const item of pend){
+      var patch={};
+      try{
+        if(!session.propriedade||session.propriedade.id!==item.propriedade_id)
+          throw new Error('Ative a fazenda deste lançamento para enviar.');
+        var prov=dadosProvisorio(item);
+        var payload=montarPayloadLancamento(item,prov?null:item.cocho_id);
+        var r=await withTimeout(sb.rpc('cocho_enviar',{p_item:payload,p_provisorio:prov}),30000);
+        if(r.error)throw r.error;
+        if(!r.data||!isUuidVal(r.data.id)||!isUuidVal(r.data.cocho_id))throw new Error('Resposta sem confirmação da nuvem.');
+        patch={status_local:'SINCRONIZADO',status_sync:'SINCRONIZADO',supabase_id:r.data.id,
+          cocho_id_cloud:r.data.cocho_id,sincronizado_em:nowBR(),erro_sync:null};
+        ok++;
+      }catch(e){
+        patch.erro_sync=String(e.message||e);
+        erros.push({operacao:item.id_operacao_cliente,erro:patch.erro_sync});
+      }
+      // Releia antes de gravar para preservar novos lançamentos feitos durante o envio.
+      var fila=getFila(),atual=fila.find(x=>x.id_operacao_cliente===item.id_operacao_cliente);
+      if(atual&&atual.status_local==='PENDENTE'){Object.assign(atual,patch);setFila(fila);}
+      updateUI();renderFila();
+    }
+    setOut('filaOut',{ok:!erros.length,sincronizados:ok,erros:erros});
+  }catch(e){setOut('filaOut',{ok:false,erro:String(e.message||e)});}
+  finally{sincronizando=false;btnUnlock(btn);}
 };
 window.renderFila=function(){
   var fila=getFila();
   var h='<table><tr><th>Status</th><th>Data</th><th>Cocho</th><th>Produto</th><th>Kg</th><th>GPS</th><th>Operação</th></tr>';
-  fila.forEach(function(x){h+='<tr><td>'+esc(x.status_local)+'</td><td>'+esc(x.data_hora_brasilia)+'</td><td>'+esc(nomeCocho(x.cocho_id))+'</td><td>'+esc(nomeProduto(x.produto_id))+'</td><td>'+esc(x.quantidade_kg)+'</td><td>'+esc(x.status_gps)+'</td><td>'+esc(x.id_operacao_cliente)+'</td></tr>';});
+  fila.forEach(function(x){h+='<tr><td>'+esc(x.status_local)+(x.erro_sync?'<br>'+esc(x.erro_sync):'')+'</td><td>'+esc(x.data_hora_brasilia)+'</td><td>'+esc(nomeCocho(x.cocho_id))+'</td><td>'+esc(nomeProduto(x.produto_id))+'</td><td>'+esc(x.quantidade_kg)+'</td><td>'+esc(x.status_gps)+'</td><td>'+esc(x.id_operacao_cliente)+'</td></tr>';});
   setHTML('filaTable',h+'</table>');setOut('filaOut',{total:fila.length,pendentes:fila.filter(function(x){return x.status_local==='PENDENTE';}).length});
 };
 function nomeCocho(id){var b=getBase(),a=b.cochos||[];for(var i=0;i<a.length;i++){if(a[i].id===id){return (a[i].nome_cocho||'')+(a[i].codigo_cocho?' | '+a[i].codigo_cocho:'');}}return id||'';}
 function nomeProduto(id){var b=getBase(),a=b.produtos||[];for(var i=0;i<a.length;i++){if(a[i].id===id){return a[i].nome_produto||id;}}return id||'';}
 window.exportarFila=function(){var blob=new Blob([JSON.stringify(getFila(),null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='backup_fila_app_cocho_campo_'+Date.now()+'.json';a.click();};
 window.limparSincronizados=function(){var fila=getFila().filter(function(x){return x.status_local==='PENDENTE';});setFila(fila);updateUI();renderFila();};
-window.diagnostico=function(){setOut('diagOut',{app:APP_VERSION,online:navigator.onLine,config:cfg(),session:session,base:getBase(),fila:getFila(),data_hora_brasilia:nowBR()});};
+window.diagnostico=function(){setOut('diagOut',{app:APP_VERSION,online:navigator.onLine,configurada:!!cfg().key,session:session,base:getBase(),fila:getFila(),data_hora_brasilia:nowBR()});};
 ['lan_cocho','lan_produto','lan_kg','lan_lat','lan_lng','lan_acc','lan_obs'].forEach(function(id){var el=$(id);if(el){el.addEventListener('change',function(){salvarRascunho();atualizarConferencia();atualizarAlertaGps();atualizarRaioAlert();});el.addEventListener('input',function(){salvarRascunho();atualizarConferencia();atualizarAlertaGps();atualizarRaioAlert();});}});
-loadConfig();loadSession();updateUI();renderBase();renderFila();preencherSelects();aplicarRascunho();atualizarConferencia();atualizarAlertaGps();atualizarRaioAlert();setInterval(updateUI,10000);window.addEventListener('online',updateUI);window.addEventListener('offline',updateUI);
+Object.assign(window,{selecionarCochoExistente});
+loadConfig();loadSession();
+[LS_SESSION,LS_BASE].forEach(key=>{
+  var raw=localStorage.getItem(key);
+  if(raw&&raw.includes('pin_mascarado'))localStorage.setItem(key,JSON.stringify(JSON.parse(raw),(k,v)=>k.includes('pin_mascarado')?undefined:v));
+});
+loadSession();updateUI();renderBase();renderFila();preencherSelects();aplicarRascunho();atualizarConferencia();atualizarAlertaGps();atualizarRaioAlert();setInterval(updateUI,10000);window.addEventListener('online',updateUI);window.addEventListener('offline',updateUI);
 })();
 </script>
 </body>

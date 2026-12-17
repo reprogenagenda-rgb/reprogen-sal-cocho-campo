@@ -1,6 +1,18 @@
-// APP COCHO CAMPO V1.2.3 SUPABASE — SYNC PROVISÓRIO UUID FIX
-const CACHE_NAME='app-cocho-campo-v1-2-3-sync-provisorio-uuid-fix';
-const CORE=['./','./index.html?v=1.2.3','./manifest.json?v=1.2.3','./icons/icon-192.png','./icons/icon-512.png'];
-self.addEventListener('install',event=>{event.waitUntil(caches.open(CACHE_NAME).then(cache=>cache.addAll(CORE).catch(()=>null)).then(()=>self.skipWaiting()))});
-self.addEventListener('activate',event=>{event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key!==CACHE_NAME).map(key=>caches.delete(key)))).then(()=>self.clients.claim()))});
-self.addEventListener('fetch',event=>{const req=event.request;const url=new URL(req.url);if(url.origin!==self.location.origin){event.respondWith(fetch(req));return;}if(req.mode==='navigate'){event.respondWith(fetch(req).catch(()=>caches.match('./index.html?v=1.2.3')));return;}event.respondWith(caches.match(req).then(cached=>cached||fetch(req)))});
+const PREFIX='app-cocho-campo-';
+const CACHE=PREFIX+'1.3.0';
+const CORE=['./index.html','./manifest.json','./vendor/supabase-2.89.0.js','./icons/icon-192.png','./icons/icon-512.png'];
+self.addEventListener('install',e=>e.waitUntil(
+  caches.open(CACHE).then(cache=>cache.addAll(CORE.map(path=>new Request(path,{cache:'reload'})))).then(()=>self.skipWaiting())
+));
+self.addEventListener('activate',e=>e.waitUntil(
+  caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith(PREFIX)&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())
+));
+self.addEventListener('fetch',e=>{
+  const req=e.request,url=new URL(req.url);
+  if(req.method!=='GET'||!url.href.startsWith(self.registration.scope))return;
+  if(req.mode==='navigate'&&(url.pathname===new URL(self.registration.scope).pathname||url.pathname.endsWith('/index.html'))){
+    e.respondWith(fetch(req).catch(()=>caches.open(CACHE).then(cache=>cache.match('./index.html'))));
+  }else if(CORE.some(path=>new URL(path,self.registration.scope).pathname===url.pathname)){
+    e.respondWith(caches.open(CACHE).then(async cache=>await cache.match(req,{ignoreSearch:true})||fetch(req)));
+  }
+});
