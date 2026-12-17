@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0f5132">
-<title>APP COCHO CAMPO V1.3.0 SUPABASE</title>
-<link rel="manifest" href="./manifest.json?v=1.3.0">
+<title>APP COCHO CAMPO V1.4.0 SUPABASE</title>
+<link rel="manifest" href="./manifest.json?v=1.4.0">
 <script src="./vendor/supabase-2.89.0.js"></script>
 <style>
 :root{--g:#0f5132;--g2:#198754;--bg:#eef6ef;--card:#fff;--line:#cfe3d2;--ink:#10291c;--r:#dc3545;--b:#0d6efd;--am:#ffc107;--muted:#607060}
@@ -36,6 +36,41 @@ pre{background:#07120d;color:#d9ffe4;border-radius:12px;padding:12px;overflow:au
 .raioBox.neutro{background:#eef4ff;color:#1b3765;border-color:#c7d7ff}
 
 
+
+body{font-family:system-ui,sans-serif;background:#f3f5ef;color:#15382c}
+header{background:#103f33;padding:14px 18px;display:flex;align-items:center;justify-content:space-between;box-shadow:none}
+h1{font-size:20px;letter-spacing:-.7px}h2{font-size:24px;letter-spacing:-.6px;margin:0 0 14px}
+main{max-width:590px;padding:0 14px 115px}
+#cfgBadge,#sessBadge,.footer,nav .tab[data-tab],.sessionbar{display:none}
+.badges{margin:0}.badge{font-size:12px;padding:6px 10px}
+nav{position:fixed;left:0;bottom:0;right:0;z-index:15;justify-content:center;padding:8px 12px max(8px,env(safe-area-inset-bottom));background:white;border-top:1px solid #d7e1da}
+nav .tab[data-tab=lancar],nav .tab[data-tab=fila],nav .tab[data-tab=painel]{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;flex:1;max-width:180px;margin:0;border:0;font-size:14px;min-height:60px;padding:5px}
+.tab svg{width:23px;height:23px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tab.active{background:#daf0de;color:#104e38}
+.card{padding:16px;border-color:#dbe5db;margin:14px 0;box-shadow:0 2px 6px #103f3306}
+button,select,input{min-height:54px;font:600 17px system-ui;touch-action:manipulation}
+button{cursor:pointer;background:#146046;margin:5px 0;padding:12px 14px}
+label{font-size:16px;font-weight:700;color:#163e30;margin:12px 0 6px}
+select,input{border:1.5px solid #b7cabe;min-width:0}
+#lan_kg{font-size:30px;text-align:center;font-weight:750;padding:6px 0;min-height:62px}
+.pesos,.medida{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:7px}
+.medida{grid-template-columns:60px minmax(0,1fr) 60px}
+.medida button,.pesos button,.sec{background:#e3efe7;color:#10563a;margin:0}
+.medida button{font-size:30px}
+#gravar{background:#075840;display:flex;align-items:center;justify-content:center;gap:10px;font-size:20px;min-height:68px;margin:14px 0 6px}
+#gravar svg{width:25px;height:25px;fill:none;stroke:white;stroke-width:2}
+.link{background:none;color:#235741;font-size:15px;min-height:44px;padding:7px 0;text-decoration:underline}
+#lanOut:empty,#loginOut:empty{display:none}
+#lanOut,#loginOut,#filaOut,.linha{padding:14px;background:#e3f2e7;border-radius:12px;color:#103f33;font-size:16px;font-weight:600;margin:10px 0;overflow-wrap:anywhere}
+#lanOut.erro,#loginOut{background:#fff0d3;color:#733d00}
+.linha{background:white;border:1px solid #dbe5db}.linha small{display:block;font-size:14px;margin-top:5px;color:#496157}
+.linha strong{float:right}.linha.pendente{border-left:5px solid #e69a24}
+#hoje{font-size:14px;color:#43614f;margin:14px 2px 0}
+#view-login button,#view-painel button{width:100%}
+summary{font-size:16px;font-weight:650;padding:12px 0;cursor:pointer}
+#view-lancar .card{margin-top:8px}
+#view-lancar h2{margin-bottom:6px}
+#view-lancar details{margin-top:4px}
 </style>
 <script>
 if('serviceWorker' in navigator) navigator.serviceWorker.register('./service-worker.js').catch(console.error);
@@ -43,26 +78,26 @@ if('serviceWorker' in navigator) navigator.serviceWorker.register('./service-wor
 </head>
 <body>
 <header>
-  <h1>APP COCHO CAMPO V1.3.0 SUPABASE</h1>
-  <div class="sub">Coletador offline • V1.3.0 • Sincronização por fazenda</div>
+  <h1>Cocho Campo</h1>
+  
   <div class="badges"><span id="netBadge" class="badge">Online?</span><span id="cfgBadge" class="badge warn">Config pendente</span><span id="sessBadge" class="badge blue">Sem login</span><span id="pendBadge" class="badge warn">0 pendentes</span></div>
 </header>
 <main>
 <nav>
-<button class="tab active" data-tab="painel" onclick="showTab('painel')">Painel</button>
+<button class="tab active" style="order:3" data-tab="painel" onclick="showTab('painel')"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>Mais</button>
 <button class="tab" data-tab="config" onclick="showTab('config')">Config</button>
 <button class="tab" data-tab="login" onclick="showTab('login')">Login</button>
 <button class="tab" data-tab="base" onclick="showTab('base')">Base</button>
-<button class="tab" data-tab="lancar" onclick="showTab('lancar')">Lançar</button>
-<button class="tab" data-tab="fila" onclick="showTab('fila')">Fila</button>
+<button class="tab" data-tab="lancar" onclick="showTab('lancar')"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Lançar</button>
+<button class="tab" data-tab="fila" onclick="showTab('fila')"><svg viewBox="0 0 24 24"><path d="M4 5h16v15H4z M8 10h8M8 15h5"/></svg>Registros</button>
 <button class="tab" data-tab="diagnostico" onclick="showTab('diagnostico')">Diagnóstico</button>
 </nav>
 <div class="sessionbar" id="sessionBar"><b>Sessão:</b> sem login.</div>
 
 <div id="view-painel" class="view">
   <div class="card">
-    <h2>Painel Campo V1.0</h2>
-    <div class="okbox">Fluxo correto: primeiro uso baixa base; depois a base fica salva e libera lançamento mesmo sem baixar novamente.</div>
+    <h2>Minha fazenda</h2>
+    <div class="okbox"><span id="fazenda">Entre para baixar seus cochos e produtos.</span></div>
     <div class="kpirow">
       <div class="kpi"><b id="kCochos">0</b><br><span class="small">Cochos</span></div>
       <div class="kpi"><b id="kProdutos">0</b><br><span class="small">Produtos</span></div>
@@ -73,7 +108,10 @@ if('serviceWorker' in navigator) navigator.serviceWorker.register('./service-wor
     <button onclick="baixarBase(this)">Baixar/Atualizar Base</button>
     <button class="warn" onclick="usarBaseOffline(this)">Usar Base Offline Salva</button>
     <button class="warn" onclick="showTab('lancar')">Novo lançamento</button>
-    <pre id="painelOut">Aguardando operação.</pre>
+    <button class="sec" onclick="showTab('login')">Minha conta</button>
+<button class="sec" onclick="showTab('base')">Atualizar cadastros</button>
+<details><summary>Suporte técnico</summary><button onclick="showTab('config')">Conexão</button><button onclick="showTab('diagnostico')">Diagnóstico</button></details>
+<pre id="painelOut">Aguardando operação.</pre>
   </div>
 </div>
 
@@ -90,15 +128,15 @@ if('serviceWorker' in navigator) navigator.serviceWorker.register('./service-wor
 
 <div id="view-login" class="view hidden">
   <div class="card">
-    <h2>Login da Fazenda</h2>
+    <h2>Entrar na fazenda</h2>
     <div class="grid">
       <div class="col-12"><label>Chave da fazenda</label><input id="login_chave" placeholder="COCHO-...-2026"></div>
       <div class="col-6"><label>Login do funcionário</label><input id="login_usuario" placeholder="marcelo"></div>
       <div class="col-6"><label>PIN</label><input id="login_pin" type="password" autocomplete="current-password" inputmode="numeric"></div>
     </div>
-    <button class="blue" onclick="validarLogin(this)">Entrar / Validar</button>
+    <button class="blue" onclick="validarLogin(this)">Entrar e baixar cadastros</button>
     <button class="gray" onclick="limparSessao()">Sair</button>
-    <pre id="loginOut">Informe chave, usuário e PIN.</pre>
+    <div id="loginOut" role="status"></div>
   </div>
 </div>
 
@@ -115,48 +153,37 @@ if('serviceWorker' in navigator) navigator.serviceWorker.register('./service-wor
 </div>
 
 <div id="view-lancar" class="view hidden">
+  <div id="hoje"></div>
   <div class="card">
-    <h2>Novo Abastecimento</h2>
-    <div class="grid">
-      <div class="col-6"><label>Cocho abastecido</label><select id="lan_cocho"><option value="">Baixe a base primeiro</option></select></div>
-      <div class="col-12">
-        <div class="okbox">
-          <b>Cocho não cadastrado?</b><br>
-          O app vai procurar cochos cadastrados próximos antes de permitir criar um provisório.
-          <button class="warn" onclick="verificarCochoNovoNestePonto(this)">Cocho novo neste ponto</button>
-          <div id="cochoProxBox" class="alertGps neutro" style="margin-top:8px">Sem verificação de cocho próximo.</div>
-        </div>
-      </div>
-      <div class="col-6"><label>Produto / sal / suplemento</label><select id="lan_produto"><option value="">Baixe a base primeiro</option></select></div>
-      <div class="col-4"><label>Quantidade colocada (kg)</label><input id="lan_kg" type="number" step="0.001" placeholder="30"></div>
-      <div class="col-4"><label>Latitude</label><input id="lan_lat" placeholder="opcional"></div>
-      <div class="col-4"><label>Longitude</label><input id="lan_lng" placeholder="opcional"></div>
-      <div class="col-4"><label>Precisão GPS (m)</label><input id="lan_acc" placeholder="opcional"></div>
-      <div class="col-8"><label>Observação</label><input id="lan_obs" placeholder="cocho vazio / abastecimento normal / sobrou sal"></div>
-    </div>
-    <div id="confBox" class="confirmBox"><b>Conferência:</b> selecione cocho, produto e kg.</div>
-    <div id="gpsAlert" class="alertGps warn">GPS ainda não capturado.</div>
-    <div id="raioAlert" class="raioBox neutro">Raio do cocho: aguardando GPS.</div>
-    <button class="blue bigbtn" onclick="registrarComGps(this)">Registrar lançamento + GPS</button>
-    <button class="warn" onclick="registrarSemGpsForcado(this)">Registrar sem GPS</button>
-    <button onclick="preencherTeste()">Preencher Teste</button>
-    <button class="blue bigbtn" onclick="sincronizarFila(this)">Sincronizar Agora</button>
-    <pre id="lanOut">Sem lançamento.</pre>
+    <h2>Colocar sal</h2>
+    <div role="status" id="lanOut"></div>
+    <label for="lan_cocho">1. Qual cocho?</label><select id="lan_cocho"></select>
+    <button class="link" onclick="verificarCochoNovoNestePonto(this)">Procurar ou criar cocho pelo GPS</button>
+    <div id="cochoProxBox"></div>
+    <label for="lan_produto">2. Qual produto?</label><select id="lan_produto"></select>
+    <label for="lan_kg">3. Quantos quilos?</label>
+    <div class="medida"><button aria-label="Tirar um quilo" onclick="peso(-1,true)">−</button><input id="lan_kg" type="number" inputmode="decimal" min="0" step="0.001" placeholder="0 kg"><button aria-label="Somar um quilo" onclick="peso(1,true)">+</button></div>
+    <div class="pesos"><button onclick="peso(10)">10 kg</button><button onclick="peso(20)">20 kg</button><button onclick="peso(30)">30 kg</button></div>
+    <button class="bigbtn" id="gravar" onclick="registrarComGps(this)"><svg viewBox="0 0 24 24"><path d="M20 10q0 5-8 12Q4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg><span>Salvar com GPS</span></button>
+    <div class="small" style="text-align:center;font-size:14px">Funciona sem internet. O envio é automático com o app aberto.</div>
+    <details><summary>Observação e outras opções</summary>
+      <input id="lan_obs" placeholder="Ex. Sobrou sal no cocho">
+      <button class="sec bigbtn" id="semGPS" onclick="registrarSemGpsForcado(this)">Salvar sem GPS</button>
+      <div id="confBox"></div><div id="gpsAlert"></div><div id="raioAlert"></div>
+      <input type="hidden" id="lan_lat"><input type="hidden" id="lan_lng"><input type="hidden" id="lan_acc">
+    </details>
   </div>
 </div>
-
 <div id="view-fila" class="view hidden">
-  <div class="card">
-    <h2>Fila Offline</h2>
-    <button class="blue" onclick="renderFila()">Atualizar Lista</button>
-    <button onclick="sincronizarFila(this)">Sincronizar Pendentes</button>
-    <button class="gray" onclick="exportarFila()">Exportar Backup JSON</button>
-    <button class="red" onclick="limparSincronizados()">Limpar Sincronizados</button>
-    <pre id="filaOut">Fila local.</pre>
-  </div>
-  <div class="card tablewrap"><h3>Lançamentos locais</h3><div id="filaTable"></div></div>
+  <div class="card"><h2>Meus registros</h2>
+    <div id="filaOut" role="status"></div>
+    <button class="bigbtn" onclick="sincronizarFila(this)">Enviar pendentes</button>
+    <details><summary>Backup e limpeza</summary>
+      <button onclick="exportarFila()">Salvar cópia</button>
+      <button class="gray" onclick="if(confirm('Limpar do aparelho os já enviados?'))limparSincronizados()">Limpar enviados</button>
+    </details>
+  </div><div id="filaTable"></div>
 </div>
-
 <div id="view-diagnostico" class="view hidden">
   <div class="card">
     <h2>Diagnóstico</h2>
@@ -165,13 +192,13 @@ if('serviceWorker' in navigator) navigator.serviceWorker.register('./service-wor
   </div>
 </div>
 
-<div class="footer">APP COCHO CAMPO V1.3.0 SUPABASE — Offline-first • GitHub Pages • Supabase</div>
+<div class="footer">APP COCHO CAMPO V1.4.0 SUPABASE — Offline-first • GitHub Pages • Supabase</div>
 </main>
 
 <script>
 (function(){
 'use strict';
-var APP_VERSION='APP COCHO CAMPO V1.3.0 SUPABASE — OFFLINE';
+var APP_VERSION='APP COCHO CAMPO V1.4.0 SUPABASE — OFFLINE';
 var DEFAULT_URL='https://wxnsyozjiosbdwxpodbf.supabase.co';
 var LS_CFG='APP_COCHO_CAMPO_CFG_V1';
 var LS_SESSION='APP_COCHO_CAMPO_SESSION_V1';
@@ -184,13 +211,21 @@ var session={propriedade:null,usuario:null};
 function $(id){return document.getElementById(id);}
 function setTxt(id,v){var el=$(id);if(el){el.textContent=v;}}
 function setHTML(id,v){var el=$(id);if(el){el.innerHTML=v;}}
-function setOut(id,obj){var el=$(id);if(el){el.textContent=(typeof obj==='string')?obj:JSON.stringify(obj,null,2);}}
+function setOut(id,obj){
+  if(id==='lanOut'){
+    $('lanOut').classList.toggle('erro',obj.ok===false);
+    obj=obj.mensagem||({GPS_FALHOU:'Não foi salvo. Verifique o GPS.',COCHO_OBRIGATORIO:'Escolha o cocho.',PRODUTO_OBRIGATORIO:'Escolha o produto.',KG_OBRIGATORIO:'Informe quantos quilos.',BASE_OFFLINE_OBRIGATORIA:'Entre na fazenda para baixar os cadastros.'})[obj.erro]||obj.erro||obj;
+    $('lanOut').textContent=String(obj);
+    window.scrollTo(0,0);return;
+  }
+  if(id==='filaOut'&&typeof obj==='object')obj=obj.erro||resumoFila();
+var el=$(id);if(el){el.textContent=(typeof obj==='string')?obj:JSON.stringify(obj,null,2);}}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(m){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m];});}
 function nowBR(){try{return new Date().toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo'});}catch(e){return new Date().toLocaleString();}}
 function p2(n){return (n<10?'0':'')+n;}
 function genOp(){var d=new Date();return 'OP-'+d.getFullYear()+p2(d.getMonth()+1)+p2(d.getDate())+p2(d.getHours())+p2(d.getMinutes())+p2(d.getSeconds())+'-CAMPO-'+Math.random().toString(36).slice(2,6).toUpperCase();}
-function btnLock(btn,t){if(btn){btn.disabled=true;btn.dataset.old=btn.textContent;btn.textContent=t||'Aguarde...';}}
-function btnUnlock(btn){if(btn){btn.disabled=false;btn.textContent=btn.dataset.old||btn.textContent;}}
+function btnLock(btn,t){if(btn){btn.disabled=true;btn.dataset.old=btn.textContent;if(btn.id==='gravar')btn.dataset.icon=btn.innerHTML;btn.textContent=t||'Aguarde...';}}
+function btnUnlock(btn){if(btn){btn.disabled=false;if(btn.dataset.icon)btn.innerHTML=btn.dataset.icon;else btn.textContent=btn.dataset.old||btn.textContent;}}
 function withTimeout(p,ms){return Promise.race([p,new Promise(function(_,rej){setTimeout(function(){rej(new Error('TEMPO_EXCEDIDO'));},ms||30000);})]);}
 function cfg(){return {url:DEFAULT_URL,key:'sb_publishable_EbRxb5N--ArXFwu1Z3Zi7g_j7der2XG'};}
 function saveCfg(o){localStorage.setItem(LS_CFG,JSON.stringify(o||{}));}
@@ -237,6 +272,7 @@ function setFila(a){localStorage.setItem(LS_FILA,JSON.stringify(a||[]));}
 function getRascunho(){try{return JSON.parse(localStorage.getItem(LS_RASCUNHO)||'{}');}catch(e){return {};}}
 function setRascunho(o){localStorage.setItem(LS_RASCUNHO,JSON.stringify(o||{}));}
 function salvarRascunho(){
+  try{
   setRascunho({
     cocho_id:$('lan_cocho')?$('lan_cocho').value:'',
     produto_id:$('lan_produto')?$('lan_produto').value:'',
@@ -246,7 +282,7 @@ function salvarRascunho(){
     acc:$('lan_acc')?$('lan_acc').value:'',
     obs:$('lan_obs')?$('lan_obs').value:''
   });
-}
+}catch(e){setOut('lanOut',{ok:false,mensagem:'Não foi possível guardar o rascunho neste aparelho.'});}}
 function aplicarRascunho(){
   var r=getRascunho();
   if($('lan_cocho')&&r.cocho_id){$('lan_cocho').value=r.cocho_id;}
@@ -271,6 +307,16 @@ function getClient(){
 function loadConfig(){var c=cfg();$('supabaseUrl').value=c.url||DEFAULT_URL;$('supabaseKey').value=c.key||'';}
 function loadSession(){try{session=JSON.parse(localStorage.getItem(LS_SESSION)||'{}')||{};}catch(e){session={};}}
 function saveSession(){localStorage.setItem(LS_SESSION,JSON.stringify(session||{}));}
+function resumoFila(){
+  var n=getFila().filter(x=>x.status_local==='PENDENTE').length;
+  return n?n+' por enviar. '+(navigator.onLine?'Confira os registros abaixo.':'Aguardando internet.'):'Tudo enviado.';
+}
+function dia(d){return new Date(d).toLocaleDateString('pt-BR',{timeZone:'America/Sao_Paulo'});}
+$('lan_cocho').addEventListener('change',()=>setTxt('lanOut',''));
+window.peso=function(n,delta){
+  $('lan_kg').value=Math.max(0,(delta?Number($('lan_kg').value):0)+n);
+  $('lan_kg').dispatchEvent(new Event('input'));$('lanOut').textContent='';
+};
 function updateUI(){
   garantirSessaoDaBase();
   setTxt('netBadge',navigator.onLine?'Online':'Offline');
@@ -295,9 +341,16 @@ function updateUI(){
   }else{
     setHTML('baseOfflineBar','<b>Base offline:</b> não encontrada. Baixe a base pelo menos uma vez antes do uso sem sinal.');
   }
-  preencherSelects();
+  var lista=fila.filter(x=>x.propriedade_id===base.propriedade?.id&&dia(x.data_hora_iso)===dia(Date.now()));
+  setTxt('fazenda',rb.propriedade||'Entre para baixar seus cochos e produtos.');
+  setTxt('hoje','Hoje neste aparelho  ·  '+lista.length+(lista.length===1?' registro  ·  ':' registros  ·  ')+lista.reduce((n,x)=>n+Number(x.quantidade_kg),0).toLocaleString('pt-BR')+' kg');
+  setTxt('netBadge',navigator.onLine?'Com sinal':'Sem sinal');
+  setTxt('pendBadge',pend?pend+' por enviar':'Em dia');
 }
 window.showTab=function(tab){
+  if(tab==='lancar'&&!getBase().propriedade)tab='login';
+  window.scrollTo(0,0);
+
   var views=document.querySelectorAll('.view'),tabs=document.querySelectorAll('.tab'),i;
   for(i=0;i<views.length;i++){views[i].classList.add('hidden');}
   for(i=0;i<tabs.length;i++){tabs[i].classList.remove('active');}
@@ -361,15 +414,20 @@ window.baixarBase=function(btn){
     for(var i=0;i<res.length;i++){if(res[i].error){throw res[i].error;}}
     if(!res[0].data.some(u=>u.id===session.usuario.id))throw new Error('Entre novamente. Base local preservada.');
     var b={app:'APP COCHO CAMPO BASE V1',baixado_em_brasilia:nowBR(),propriedade:session.propriedade,usuario:session.usuario,usuarios:res[0].data||[],produtos:res[1].data||[],lotes:res[2].data||[],cochos:(res[3].data||[]).filter(cochoDisponivel)};
-    setBase(b);renderBase();updateUI();setOut('baseOut',{ok:true,mensagem:'Base baixada para uso offline. Não será necessário baixar novamente para lançar, salvo quando houver atualização de cocho/produto/usuário.',resumo:{usuarios:b.usuarios.length,produtos:b.produtos.length,lotes:b.lotes.length,cochos:b.cochos.length}});
+    var antiga=getBase();
+    if(antiga.propriedade?.id===b.propriedade.id){
+      var origens=new Set((res[3].data||[]).map(c=>c.origem_campo));
+      (antiga.cochos||[]).filter(c=>isCochoProvisorioLocalId(c.id)&&!origens.has(c.id)).forEach(c=>b.cochos.push(c));
+    }
+    setBase(b);renderBase();updateUI();showTab('lancar');tentarEnvio();setOut('baseOut',{ok:true,mensagem:'Base baixada para uso offline. Não será necessário baixar novamente para lançar, salvo quando houver atualização de cocho/produto/usuário.',resumo:{usuarios:b.usuarios.length,produtos:b.produtos.length,lotes:b.lotes.length,cochos:b.cochos.length}});
     setOut('painelOut',{ok:true,mensagem:'Base baixada.',resumo:{produtos:b.produtos.length,cochos:b.cochos.length}});
-  }).catch(function(e){setOut('baseOut',{ok:false,erro:String(e.message||e)});}).finally(function(){btnUnlock(btn);});
+  }).catch(function(e){setOut('loginOut','Erro ao baixar os cadastros. Confira a internet e entre novamente.');setOut('baseOut',{ok:false,erro:String(e.message||e)});}).finally(function(){btnUnlock(btn);});
 };
 window.importarBaseArquivo=function(){$('baseFile').click();};
 window.lerBaseArquivo=function(ev){
   var f=ev.target.files[0]; if(!f){return;}
   var rd=new FileReader();
-  rd.onload=function(){try{var b=JSON.parse(rd.result);setBase(b);if(b.propriedade){session.propriedade=b.propriedade;}if(b.usuario){session.usuario=b.usuario;}saveSession();renderBase();updateUI();setOut('baseOut',{ok:true,mensagem:'Base importada.',resumo:{produtos:(b.produtos||[]).length,cochos:(b.cochos||[]).length}});}catch(e){setOut('baseOut',{ok:false,erro:String(e.message||e)});}};
+  rd.onload=function(){try{var b=JSON.parse(rd.result);setBase(b);if(b.propriedade){session.propriedade=b.propriedade;}if(b.usuario){session.usuario=b.usuario;}saveSession();renderBase();updateUI();setOut('baseOut',{ok:true,mensagem:'Base importada.',resumo:{produtos:(b.produtos||[]).length,cochos:(b.cochos||[]).length}});}catch(e){setOut('loginOut','Erro ao baixar os cadastros. Confira a internet e entre novamente.');setOut('baseOut',{ok:false,erro:String(e.message||e)});}};
   rd.readAsText(f);
 };
 window.limparBaseLocal=function(){localStorage.removeItem(LS_BASE);renderBase();updateUI();setOut('baseOut',{ok:true,mensagem:'Base local limpa.'});};
@@ -705,24 +763,35 @@ function salvarLocalInterno(btn, permitirSemGps){
     status_raio_local:calcularRaioAtual().status,
     raio_aceito_m:calcularRaioAtual().raio,
     observacoes:$('lan_obs').value.trim(),
-    origem_lancamento:'APP_CAMPO_V1_2',
+    origem_lancamento:'APP_CAMPO_V1_4',
     status_sync:'PENDENTE',
     status_local:'PENDENTE',
     criado_local_em:nowBR()
   };
   var fila=getFila();
   fila.unshift(item);
-  setFila(fila);
-  setRascunho({cocho_id:cochoId,produto_id:prodId});
+  try{setFila(fila);}catch(e){
+    setOut('lanOut',{ok:false,mensagem:'Não foi salvo. Armazenamento cheio ou indisponível. Exporte os registros antes de liberar espaço.'});
+    btnUnlock(btn);return;
+  }
+  ['lan_cocho','lan_kg','lan_lat','lan_lng','lan_acc','lan_obs','cochoProxBox'].forEach(id=>{$(id).value='';});
+  setTxt('cochoProxBox','');
+  setRascunho({produto_id:prodId});
   updateUI();preencherSelects();aplicarRascunho();renderFila();
-  setOut('lanOut',{ok:true,mensagem:'Lançamento registrado offline.',pendentes:fila.filter(function(x){return x.status_local==='PENDENTE';}).length,lancamento:item});
-  btnUnlock(btn);
+  setOut('lanOut',{ok:true,mensagem:'✓ Salvo neste aparelho. '+kg+' kg em '+nomeCocho(cochoId)+'.',pendentes:fila.filter(function(x){return x.status_local==='PENDENTE';}).length,lancamento:item});
+  btnUnlock(btn);tentarEnvio();
 }
 window.registrarSemGpsForcado=function(btn){
+  if($('gravar').disabled||!confirm('Salvar sem registrar a localização?'))return;
+  $('lan_lat').value=$('lan_lng').value=$('lan_acc').value='';
   salvarLocalInterno(btn,true);
 };
 window.registrarComGps=function(btn){
-  btnLock(btn,'GPS + Salvando...');
+  if(!$('lan_cocho').value||!$('lan_produto').value||!(Number($('lan_kg').value)>0)){
+    setOut('lanOut',{ok:false,mensagem:'Escolha o cocho, o produto e informe os quilos.'});return;
+  }
+  var escolha=[$('lan_cocho').value,$('lan_produto').value,$('lan_kg').value].join('|');
+  btnLock(btn,'Buscando GPS…');
   if(!navigator.geolocation){
     btnUnlock(btn);
     setOut('lanOut',{ok:false,erro:'GPS_INDISPONIVEL',mensagem:'GPS indisponível. Use Registrar sem GPS somente se necessário.'});
@@ -734,11 +803,16 @@ window.registrarComGps=function(btn){
     $('lan_acc').value=pos.coords.accuracy||'';
     salvarRascunho();atualizarConferencia();atualizarAlertaGps();atualizarRaioAlert();
     btnUnlock(btn);
+    if(escolha!==[$('lan_cocho').value,$('lan_produto').value,$('lan_kg').value].join('|')){
+      setOut('lanOut',{ok:false,mensagem:'Os dados mudaram durante a busca. Confira e salve novamente.'});return;
+    }
+    var distancia=calcularRaioAtual();
+    if(distancia.status==='FORA_DO_RAIO'&&!confirm('Você está a '+Math.round(distancia.dist)+' m do cocho selecionado. Salvar mesmo assim?'))return;
     salvarLocalInterno(btn,false);
   },function(err){
     btnUnlock(btn);
     atualizarAlertaGps();
-    setOut('lanOut',{ok:false,erro:'GPS_FALHOU',codigo:err.code,mensagem:err.message,orientacao:'Não salvou automaticamente. Use Registrar sem GPS somente se estiver autorizado.'});
+    setOut('lanOut',{ok:false,erro:'GPS_FALHOU',codigo:err.code,mensagem:'Não foi salvo. Ative o GPS ou use Salvar sem GPS em outras opções.',orientacao:'Não salvou automaticamente. Use Registrar sem GPS somente se estiver autorizado.'});
   },{enableHighAccuracy:true,timeout:15000,maximumAge:0});
 };
 
@@ -836,11 +910,19 @@ window.sincronizarFila=async function(btn){
   }catch(e){setOut('filaOut',{ok:false,erro:String(e.message||e)});}
   finally{sincronizando=false;btnUnlock(btn);}
 };
+function tentarEnvio(){
+  if(navigator.onLine&&localStorage.getItem(LS_SESSION+'_token')&&getFila().some(x=>x.status_local==='PENDENTE'))sincronizarFila();
+}
+window.addEventListener('online',tentarEnvio);
 window.renderFila=function(){
-  var fila=getFila();
-  var h='<table><tr><th>Status</th><th>Data</th><th>Cocho</th><th>Produto</th><th>Kg</th><th>GPS</th><th>Operação</th></tr>';
-  fila.forEach(function(x){h+='<tr><td>'+esc(x.status_local)+(x.erro_sync?'<br>'+esc(x.erro_sync):'')+'</td><td>'+esc(x.data_hora_brasilia)+'</td><td>'+esc(nomeCocho(x.cocho_id))+'</td><td>'+esc(nomeProduto(x.produto_id))+'</td><td>'+esc(x.quantidade_kg)+'</td><td>'+esc(x.status_gps)+'</td><td>'+esc(x.id_operacao_cliente)+'</td></tr>';});
-  setHTML('filaTable',h+'</table>');setOut('filaOut',{total:fila.length,pendentes:fila.filter(function(x){return x.status_local==='PENDENTE';}).length});
+  setTxt('filaOut',resumoFila());
+  setHTML('filaTable',getFila().map(x=>{
+    var pend=x.status_local==='PENDENTE',snap=x.fazenda_snapshot||{};
+    return '<div class="linha '+(pend?'pendente':'')+'"><strong>'+esc(x.quantidade_kg)+' kg</strong>'+esc(snap.cocho_nome||nomeCocho(x.cocho_id))+
+      '<small>'+esc(snap.produto_nome||nomeProduto(x.produto_id))+' · '+esc(x.data_hora_brasilia)+'</small><small>'+
+      (pend?'Por enviar':'✓ Enviado')+' · '+(x.status_gps==='COM_GPS'?'Com GPS':'Sem GPS')+'</small>'+
+      (pend&&x.erro_sync?'<small>'+esc(x.erro_sync.includes('ENTRE_NOVAMENTE')?'Entre novamente com o usuário deste registro.':x.erro_sync)+'</small>':'')+'</div>';
+  }).join('')||'<p>Nenhum lançamento neste aparelho.</p>');
 };
 function nomeCocho(id){var b=getBase(),a=b.cochos||[];for(var i=0;i<a.length;i++){if(a[i].id===id){return (a[i].nome_cocho||'')+(a[i].codigo_cocho?' | '+a[i].codigo_cocho:'');}}return id||'';}
 function nomeProduto(id){var b=getBase(),a=b.produtos||[];for(var i=0;i<a.length;i++){if(a[i].id===id){return a[i].nome_produto||id;}}return id||'';}
@@ -854,7 +936,7 @@ loadConfig();loadSession();
   var raw=localStorage.getItem(key);
   if(raw&&raw.includes('pin_mascarado'))localStorage.setItem(key,JSON.stringify(JSON.parse(raw),(k,v)=>k.includes('pin_mascarado')?undefined:v));
 });
-loadSession();updateUI();renderBase();renderFila();preencherSelects();aplicarRascunho();atualizarConferencia();atualizarAlertaGps();atualizarRaioAlert();setInterval(updateUI,10000);window.addEventListener('online',updateUI);window.addEventListener('offline',updateUI);
+loadSession();updateUI();renderBase();renderFila();preencherSelects();aplicarRascunho();atualizarConferencia();atualizarAlertaGps();atualizarRaioAlert();showTab(getBase().propriedade?'lancar':'login');tentarEnvio();setInterval(tentarEnvio,60000);setInterval(updateUI,10000);window.addEventListener('online',updateUI);window.addEventListener('offline',updateUI);
 })();
 </script>
 </body>

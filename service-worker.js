@@ -1,5 +1,5 @@
 const PREFIX='app-cocho-campo-';
-const CACHE=PREFIX+'1.3.0';
+const CACHE=PREFIX+'1.4.0';
 const CORE=['./index.html','./manifest.json','./vendor/supabase-2.89.0.js','./icons/icon-192.png','./icons/icon-512.png'];
 self.addEventListener('install',e=>e.waitUntil(
   caches.open(CACHE).then(cache=>cache.addAll(CORE.map(path=>new Request(path,{cache:'reload'})))).then(()=>self.skipWaiting())
